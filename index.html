@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Link Shortener</title>
+<style>
+:root {
+--bg: #f4f6fb;
+--surface: #ffffff;
+--surface-2: #f8fafc;
+--text: #0f172a;
+--muted: #64748b;
+--border: #e2e8f0;
+--accent: #1076f7;
+--accent-hover: #0b5ed7;
+--accent-soft: rgba(16, 118, 247, 0.1);
+--green: #16a34a;
+--danger-bg: #fef2f2;
+--danger-border: #fecaca;
+--danger-text: #b91c1c;
+}
+
+body.dark {
+--bg: #0b1120;
+--surface: #111827;
+--surface-2: #1e293b;
+--text: #f1f5f9;
+--muted: #94a3b8;
+--border: #1f2937;
+--accent: #3b82f6;
+--accent-hover: #2563eb;
+--accent-soft: rgba(59, 130, 246, 0.16);
+--green: #22c55e;
+--danger-bg: rgba(185, 28, 28, 0.18);
+--danger-border: rgba(248, 113, 113, 0.35);
+--danger-text: #fca5a5;
+}
+
+* { box-sizing: border-box; }
+body {
+margin: 0;
+font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+background: var(--bg);
+color: var(--text);
+transition: background 0.2s ease, color 0.2s ease;
+}
+
+.layout {
+display: flex;
+min-height: 100vh;
+}
+
+/* Sidebar */
+aside.sidebar {
+width: 250px;
+flex-shrink: 0;
+background: var(--surface);
+border-right: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+padding: 18px 14px;
+}
+
+.brand {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 4px 8px 16px;
+border-bottom: 1px solid var(--border);
+font-weight: 700;
+font-size: 18px;
+color: var(--accent);
+}
+
+.acc-box {
+margin: 14px 0;
+padding: 12px;
+border-radius: 10px;
+background: var(--surface-2);
+border: 1px solid var(--border);
+}
+
+.acc-top {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.avatar {
+width: 36px;
+height: 36px;
+border-radius: 999px;
+background: var(--accent);
+color: #fff;
+display: grid;
+place-items: center;
+font-weight: 700;
+font-size: 15px;
+}
+
+.acc-name { font-size: 13px; font-weight: 600; }
+.acc-status { font-size: 12px; color: var(--green); }
+.acc-plan { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+.menu-label {
+font-size: 11px;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+color: var(--muted);
+padding: 12px 10px 6px;
+}
+
+.nav-list {
+list-style: none;
+margin: 0;
+padding: 0;
+display: flex;
+flex-direction: column;
+gap: 3px;
+}
+
+.nav-list a {
+display: block;
+padding: 9px 12px;
+border-radius: 8px;
+color: var(--text);
+text-decoration: none;
+font-size: 14px;
+}
+
+.nav-list a:hover,
+.nav-list a.active {
+background: var(--accent-soft);
+color: var(--accent);
+font-weight: 600;
+}
+
+/* Main Content */
+.main-wrap {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
+}
+
+header.topbar {
+background: var(--surface);
+border-bottom: 1px solid var(--border);
+padding: 12px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+flex-wrap: wrap;
+}
+
+.search-box {
+display: flex;
+align-items: center;
+gap: 8px;
+flex: 1 1 260px;
+max-width: 420px;
+}
+
+.search-box input {
+width: 100%;
+padding: 8px 14px;
+border-radius: 999px;
+border: 1px solid var(--border);
+background: var(--surface-2);
+color: var(--text);
+font-size: 14px;
+outline: none;
+}
+
+.top-actions {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+main.content {
+padding: 20px;
+max-width: 1200px;
+width: 100%;
+margin: 0 auto;
+}
+
+/* KPI Row */
+.kpi-grid {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 14px;
+margin-bottom: 18px;
+}
+
+.kpi-card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 16px 18px;
+}
+
+.kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* Cards & Forms */
+.card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 18px;
+margin-bottom: 18px;
+}
+
+.card h2 {
+margin: 0 0 14px;
+font-size: 17px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.card h2 small { color: var(--muted); font-size: 13px; font-weight: 500; }
+
+.row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+input[type="url"],
+input[type="text"] {
+padding: 10px 12px;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--surface-2);
+color: var(--text);
+font-size: 14px;
+outline: none;
+}
+
+input:focus { border-color: var(--accent); }
+.grow { flex: 1 1 280px; }
+.slug-input { flex: 0 1 180px; }
+
+button {
+padding: 10px 16px;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--surface-2);
+color: var(--text);
+font-size: 14px;
+font-weight: 500;
+cursor: pointer;
+}
+
+button:hover { filter: brightness(0.97); }
+button.primary {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+}
+button.primary:hover { background: var(--accent-hover); }
+
+button.copy { padding: 5px 10px; font-size: 12px; }
+button.del {
+padding: 5px 10px;
+font-size: 12px;
+background: var(--danger-bg);
+border-color: var(--danger-border);
+color: var(--danger-text);
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td {
+text-align: left;
+padding: 10px 12px;
+border-bottom: 1px solid var(--border);
+vertical-align: middle;
+}
+th { background: var(--surface-2); color: var(--muted); font-size: 12px; text-transform: uppercase; }
+
+.link-wrap { display: flex; align-items: center; gap: 8px; }
+code.short-pill {
+background: var(--surface-2);
+border: 1px solid var(--border);
+padding: 4px 8px;
+border-radius: 6px;
+font-size: 12px;
+max-width: 300px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+display: inline-block;
+}
+
+.dest-text {
+max-width: 300px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.dest-text a { color: var(--accent); text-decoration: none; }
+.dest-text a:hover { text-decoration: underline; }
+.empty { text-align: center; color: var(--muted); padding: 24px; }
+
+@media (max-width: 860px) {
+.layout { flex-direction: column; }
+aside.sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+.kpi-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">
+<span>LinkPanel</span>
+</div>
+
+<div class="acc-box">
+<div class="acc-top">
+<div class="avatar">U</div>
+<div>
+<div class="acc-name">User Dashboard</div>
+<div class="acc-status">● Online</div>
+</div>
+</div>
+<div class="acc-plan">Storage: <b>Local Browser</b></div>
+</div>
+
+<div class="menu-label">General</div>
+<ul class="nav-list">
+<li><a href="#top" class="active" onclick="resetFilter(); return false;">Dashboard</a></li>
+<li><a href="#createForm" onclick="document.getElementById('destInput').focus(); return false;">Create Link</a></li>
+<li><a href="#linksCard" onclick="document.getElementById('searchInput').focus(); return false;">Manage Links</a></li>
+<li><a href="#clear" onclick="clearAll(); return false;">Clear All Links</a></li>
+</ul>
+</aside>
+
+<div class="main-wrap">
+<header class="topbar">
+<form id="topSearchForm" class="search-box">
+<input id="topSearchInput" type="text" placeholder="Search by link or slug...">
+</form>
+<div class="top-actions">
+<button type="button" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+</div>
+</header>
+
+<main class="content" id="top">
+<div class="kpi-grid">
+<div class="kpi-card">
+<div class="kpi-label">Total Links</div>
+<div class="kpi-val" id="kpiLinks">0</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">Total Clicks</div>
+<div class="kpi-val" id="kpiClicks">0</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">Filtered View</div>
+<div class="kpi-val" id="kpiShown">0</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Shorten a URL</h2>
+<form id="createForm" class="row">
+<input id="destInput" type="url" placeholder="https://example.com/your-link" required maxlength="2048" class="grow">
+<input id="slugInput" type="text" placeholder="custom-slug (optional)" maxlength="40" pattern="[A-Za-z0-9_-]*" class="slug-input">
+<button type="submit" class="primary">Shorten</button>
+</form>
+</div>
+
+<div class="card" id="linksCard">
+<h2>Your Links <small id="linkCount">(0)</small></h2>
+<form id="filterForm" class="row" style="margin-bottom:14px;">
+<input id="searchInput" type="text" placeholder="Filter by destination URL or slug" class="grow">
+<button type="submit">Filter</button>
+<button type="button" onclick="resetFilter()">Reset</button>
+</form>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Short Link</th>
+<th>Destination</th>
+<th>Clicks</th>
+<th>Created</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="linksBody"></tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'cutt_style_github_links_v1';
+const THEME_KEY = 'cutt_style_github_theme_v1';
+
+function applyTheme() {
+const isDark = localStorage.getItem(THEME_KEY) === '1';
+document.body.classList.toggle('dark', isDark);
+document.getElementById('themeBtn').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+}
+
+function toggleTheme() {
+const nextDark = !document.body.classList.contains('dark');
+localStorage.setItem(THEME_KEY, nextDark ? '1' : '0');
+applyTheme();
+}
+
+function loadLinks() {
+try {
+return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+} catch {
+return [];
+}
+}
+
+function saveLinks(items) {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+function randomCode(len = 7) {
+const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+let out = '';
+for (let i = 0; i < len; i++) {
+out += chars[Math.floor(Math.random() * chars.length)];
+}
+return out;
+}
+
+function formatNow() {
+const d = new Date();
+const pad = n => String(n).padStart(2, '0');
+return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, '&amp;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;');
+}
+
+function buildShortUrl(code) {
+const base = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
+return `${base}?go=${encodeURIComponent(code)}`;
+}
+
+(function handleRedirect() {
+const code = new URLSearchParams(window.location.search).get('go');
+if (!code) return;
+const links = loadLinks();
+const idx = links.findIndex(item => item.code === code);
+if (idx !== -1) {
+links[idx].clicks = (links[idx].clicks || 0) + 1;
+saveLinks(links);
+window.location.replace(links[idx].destination);
+}
+})();
+
+function render() {
+const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+const allLinks = loadLinks();
+const totalClicks = allLinks.reduce((sum, item) => sum + Number(item.clicks || 0), 0);
+const filtered = q
+? allLinks.filter(item =>
+item.destination.toLowerCase().includes(q) ||
+item.code.toLowerCase().includes(q)
+)
+: allLinks;
+
+document.getElementById('kpiLinks').textContent = allLinks.length;
+document.getElementById('kpiClicks').textContent = totalClicks;
+document.getElementById('kpiShown').textContent = filtered.length;
+document.getElementById('linkCount').textContent = `(${filtered.length})`;
+
+const tbody = document.getElementById('linksBody');
+if (!filtered.length) {
+tbody.innerHTML = `<tr><td colspan="5" class="empty">Koi link nahi mila. Upar se naya URL shorten karein.</td></tr>`;
+return;
+}
+
+tbody.innerHTML = filtered.map(item => {
+const shortUrl = buildShortUrl(item.code);
+const safeShort = escapeHtml(shortUrl);
+const safeDest = escapeHtml(item.destination);
+const safeCode = escapeHtml(item.code);
+return `
+<tr>
+<td>
+<div class="link-wrap">
+<code class="short-pill" title="${safeShort}">${safeShort}</code>
+<button type="button" class="copy" onclick="copyText('${safeShort}', this)">Copy</button>
+</div>
+</td>
+<td title="${safeDest}">
+<div class="dest-text"><a href="${safeDest}" target="_blank" rel="noopener noreferrer">${safeDest}</a></div>
+</td>
+<td>${Number(item.clicks || 0)}</td>
+<td>${escapeHtml(item.created || '')}</td>
+<td>
+<button type="button" class="del" onclick="deleteLink('${safeCode}')">Delete</button>
+</td>
+</tr>
+`;
+}).join('');
+}
+
+function copyText(text, btn) {
+navigator.clipboard.writeText(text).then(() => {
+const prev = btn.textContent;
+btn.textContent = 'Copied';
+setTimeout(() => { btn.textContent = prev; }, 1200);
+});
+}
+
+function deleteLink(code) {
+saveLinks(loadLinks().filter(item => item.code !== code));
+render();
+}
+
+function clearAll() {
+if (confirm('Saare links delete karne hain?')) {
+saveLinks([]);
+render();
+}
+}
+
+function resetFilter() {
+document.getElementById('searchInput').value = '';
+document.getElementById('topSearchInput').value = '';
+render();
+}
+
+document.getElementById('createForm').addEventListener('submit', function(e) {
+e.preventDefault();
+const destInput = document.getElementById('destInput');
+const slugInput = document.getElementById('slugInput');
+const destination = destInput.value.trim();
+let code = slugInput.value.trim();
+
+if (!destination) return;
+const links = loadLinks();
+
+if (code) {
+if (links.some(item => item.code.toLowerCase() === code.toLowerCase())) {
+alert('Yeh slug pehle se maujood hai, koi aur try karein.');
+return;
+}
+} else {
+do { code = randomCode(7); } while (links.some(item => item.code === code));
+}
+
+links.unshift({
+code,
+destination,
+clicks: 0,
+created: formatNow()
+});
+saveLinks(links);
+destInput.value = '';
+slugInput.value = '';
+render();
+});
+
+document.getElementById('filterForm').addEventListener('submit', function(e) {
+e.preventDefault();
+document.getElementById('topSearchInput').value = document.getElementById('searchInput').value;
+render();
+});
+
+document.getElementById('topSearchForm').addEventListener('submit', function(e) {
+e.preventDefault();
+document.getElementById('searchInput').value = document.getElementById('topSearchInput').value;
+render();
+});
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
