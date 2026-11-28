@@ -1,597 +1,849 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard · Link Shortener</title>
-<style>
-:root {
---bg: #f4f6fb;
---surface: #ffffff;
---surface-2: #f8fafc;
---text: #0f172a;
---muted: #64748b;
---border: #e2e8f0;
---accent: #1076f7;
---accent-hover: #0b5ed7;
---accent-soft: rgba(16, 118, 247, 0.1);
---green: #16a34a;
---danger-bg: #fef2f2;
---danger-border: #fecaca;
---danger-text: #b91c1c;
-}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIP LinkPanel · URL Shortener & Analytics</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #1076f7;
+      --accent-hover: #0b5ed7;
+      --accent-soft: rgba(16, 118, 247, 0.1);
+      --gold: #f59e0b;
+      --green: #16a34a;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+      --shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.18);
+    }
 
-body.dark {
---bg: #0b1120;
---surface: #111827;
---surface-2: #1e293b;
---text: #f1f5f9;
---muted: #94a3b8;
---border: #1f2937;
---accent: #3b82f6;
---accent-hover: #2563eb;
---accent-soft: rgba(59, 130, 246, 0.16);
---green: #22c55e;
---danger-bg: rgba(185, 28, 28, 0.18);
---danger-border: rgba(248, 113, 113, 0.35);
---danger-text: #fca5a5;
-}
+    body.dark {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --danger-bg: rgba(185, 28, 28, 0.18);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --danger-text: #fca5a5;
+      --shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.65);
+    }
 
-* { box-sizing: border-box; }
-body {
-margin: 0;
-font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-background: var(--bg);
-color: var(--text);
-transition: background 0.2s ease, color 0.2s ease;
-}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s, color 0.2s;
+    }
 
-.layout {
-display: flex;
-min-height: 100vh;
-}
+    .layout { display: flex; min-height: 100vh; }
 
-/* Sidebar */
-aside.sidebar {
-width: 250px;
-flex-shrink: 0;
-background: var(--surface);
-border-right: 1px solid var(--border);
-display: flex;
-flex-direction: column;
-padding: 18px 14px;
-}
+    /* Sidebar */
+    aside.sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+    }
 
-.brand {
-display: flex;
-align-items: center;
-justify-content: space-between;
-padding: 4px 8px 16px;
-border-bottom: 1px solid var(--border);
-font-weight: 700;
-font-size: 18px;
-color: var(--accent);
-}
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vip-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
 
-.acc-box {
-margin: 14px 0;
-padding: 12px;
-border-radius: 10px;
-background: var(--surface-2);
-border: 1px solid var(--border);
-}
+    .acc-box {
+      margin: 14px 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .acc-top { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+    .acc-name { font-size: 13.5px; font-weight: 700; }
+    .acc-status { font-size: 12px; color: var(--green); }
+    .acc-plan { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-.acc-top {
-display: flex;
-align-items: center;
-gap: 10px;
-}
+    .menu-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 12px 10px 6px;
+    }
 
-.avatar {
-width: 36px;
-height: 36px;
-border-radius: 999px;
-background: var(--accent);
-color: #fff;
-display: grid;
-place-items: center;
-font-weight: 700;
-font-size: 15px;
-}
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-list button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-list button:hover,
+    .nav-list button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .pill-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
 
-.acc-name { font-size: 13px; font-weight: 600; }
-.acc-status { font-size: 12px; color: var(--green); }
-.acc-plan { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    /* Main */
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
-.menu-label {
-font-size: 11px;
-font-weight: 700;
-text-transform: uppercase;
-letter-spacing: 0.05em;
-color: var(--muted);
-padding: 12px 10px 6px;
-}
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-.nav-list {
-list-style: none;
-margin: 0;
-padding: 0;
-display: flex;
-flex-direction: column;
-gap: 3px;
-}
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      max-width: 440px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
 
-.nav-list a {
-display: block;
-padding: 9px 12px;
-border-radius: 8px;
-color: var(--text);
-text-decoration: none;
-font-size: 14px;
-}
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-.nav-list a:hover,
-.nav-list a.active {
-background: var(--accent-soft);
-color: var(--accent);
-font-weight: 600;
-}
+    main.content {
+      padding: 20px;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-/* Main Content */
-.main-wrap {
-flex: 1;
-min-width: 0;
-display: flex;
-flex-direction: column;
-}
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-header.topbar {
-background: var(--surface);
-border-bottom: 1px solid var(--border);
-padding: 12px 20px;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 12px;
-flex-wrap: wrap;
-}
+    /* Cards & Tabs */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .card h2 small { color: var(--muted); font-size: 13px; font-weight: 500; }
 
-.search-box {
-display: flex;
-align-items: center;
-gap: 8px;
-flex: 1 1 260px;
-max-width: 420px;
-}
+    .mode-tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-.search-box input {
-width: 100%;
-padding: 8px 14px;
-border-radius: 999px;
-border: 1px solid var(--border);
-background: var(--surface-2);
-color: var(--text);
-font-size: 14px;
-outline: none;
-}
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="url"], input[type="text"], textarea, select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    .grow { flex: 1 1 260px; }
+    .small-in { flex: 0 1 165px; }
+    textarea { width: 100%; min-height: 92px; resize: vertical; }
 
-.top-actions {
-display: flex;
-align-items: center;
-gap: 10px;
-}
+    .btn {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+    .btn.star.active { color: var(--gold); border-color: var(--gold); }
+    .btn.del { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
 
-main.content {
-padding: 20px;
-max-width: 1200px;
-width: 100%;
-margin: 0 auto;
-}
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { background: var(--surface-2); color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
 
-/* KPI Row */
-.kpi-grid {
-display: grid;
-grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: 14px;
-margin-bottom: 18px;
-}
+    .link-wrap { display: flex; align-items: center; gap: 6px; }
+    code.short-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .dest-text {
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dest-text a { color: var(--accent); text-decoration: none; }
+    .dest-text a:hover { text-decoration: underline; }
+    .tag-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .act-group { display: flex; gap: 5px; flex-wrap: nowrap; }
+    .empty { text-align: center; color: var(--muted); padding: 26px; }
 
-.kpi-card {
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 16px 18px;
-}
+    /* QR Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: grid; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
+    .modal-box img {
+      width: 200px;
+      height: 200px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 8px;
+      margin: 12px auto;
+      display: block;
+    }
 
-.kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-.kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
-
-/* Cards & Forms */
-.card {
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 18px;
-margin-bottom: 18px;
-}
-
-.card h2 {
-margin: 0 0 14px;
-font-size: 17px;
-display: flex;
-align-items: center;
-gap: 8px;
-}
-
-.card h2 small { color: var(--muted); font-size: 13px; font-weight: 500; }
-
-.row {
-display: flex;
-gap: 10px;
-flex-wrap: wrap;
-}
-
-input[type="url"],
-input[type="text"] {
-padding: 10px 12px;
-border-radius: 8px;
-border: 1px solid var(--border);
-background: var(--surface-2);
-color: var(--text);
-font-size: 14px;
-outline: none;
-}
-
-input:focus { border-color: var(--accent); }
-.grow { flex: 1 1 280px; }
-.slug-input { flex: 0 1 180px; }
-
-button {
-padding: 10px 16px;
-border-radius: 8px;
-border: 1px solid var(--border);
-background: var(--surface-2);
-color: var(--text);
-font-size: 14px;
-font-weight: 500;
-cursor: pointer;
-}
-
-button:hover { filter: brightness(0.97); }
-button.primary {
-background: var(--accent);
-border-color: var(--accent);
-color: #fff;
-}
-button.primary:hover { background: var(--accent-hover); }
-
-button.copy { padding: 5px 10px; font-size: 12px; }
-button.del {
-padding: 5px 10px;
-font-size: 12px;
-background: var(--danger-bg);
-border-color: var(--danger-border);
-color: var(--danger-text);
-}
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td {
-text-align: left;
-padding: 10px 12px;
-border-bottom: 1px solid var(--border);
-vertical-align: middle;
-}
-th { background: var(--surface-2); color: var(--muted); font-size: 12px; text-transform: uppercase; }
-
-.link-wrap { display: flex; align-items: center; gap: 8px; }
-code.short-pill {
-background: var(--surface-2);
-border: 1px solid var(--border);
-padding: 4px 8px;
-border-radius: 6px;
-font-size: 12px;
-max-width: 300px;
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-display: inline-block;
-}
-
-.dest-text {
-max-width: 300px;
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-}
-
-.dest-text a { color: var(--accent); text-decoration: none; }
-.dest-text a:hover { text-decoration: underline; }
-.empty { text-align: center; color: var(--muted); padding: 24px; }
-
-@media (max-width: 860px) {
-.layout { flex-direction: column; }
-aside.sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
-.kpi-grid { grid-template-columns: 1fr; }
-}
-</style>
+    @media (max-width: 960px) {
+      .layout { flex-direction: column; }
+      aside.sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<div class="layout">
-<aside class="sidebar">
-<div class="brand">
-<span>LinkPanel</span>
-</div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-title">LinkPanel <span class="vip-badge">VIP</span></span>
+      </div>
 
-<div class="acc-box">
-<div class="acc-top">
-<div class="avatar">U</div>
-<div>
-<div class="acc-name">User Dashboard</div>
-<div class="acc-status">● Online</div>
-</div>
-</div>
-<div class="acc-plan">Storage: <b>Local Browser</b></div>
-</div>
+      <div class="acc-box">
+        <div class="acc-top">
+          <div class="avatar">V</div>
+          <div>
+            <div class="acc-name">VIP Workspace</div>
+            <div class="acc-status">● Active &amp; Ready</div>
+          </div>
+        </div>
+        <div class="acc-plan">Plan: <b>Unlimited Links (Local)</b></div>
+      </div>
 
-<div class="menu-label">General</div>
-<ul class="nav-list">
-<li><a href="#top" class="active" onclick="resetFilter(); return false;">Dashboard</a></li>
-<li><a href="#createForm" onclick="document.getElementById('destInput').focus(); return false;">Create Link</a></li>
-<li><a href="#linksCard" onclick="document.getElementById('searchInput').focus(); return false;">Manage Links</a></li>
-<li><a href="#clear" onclick="clearAll(); return false;">Clear All Links</a></li>
-</ul>
-</aside>
+      <div class="menu-label">Link Management</div>
+      <ul class="nav-list">
+        <li><button type="button" class="active" data-view="all" onclick="setView('all', this)">All Links <span class="pill-count" id="cntAll">0</span></button></li>
+        <li><button type="button" data-view="fav" onclick="setView('fav', this)">Favourites <span class="pill-count" id="cntFav">0</span></button></li>
+        <li><button type="button" data-view="hidden" onclick="setView('hidden', this)">Hidden URLs <span class="pill-count" id="cntHidden">0</span></button></li>
+      </ul>
 
-<div class="main-wrap">
-<header class="topbar">
-<form id="topSearchForm" class="search-box">
-<input id="topSearchInput" type="text" placeholder="Search by link or slug...">
-</form>
-<div class="top-actions">
-<button type="button" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
-</div>
-</header>
+      <div class="menu-label">Data &amp; Tools</div>
+      <ul class="nav-list">
+        <li><button type="button" onclick="exportCSV()">Export CSV</button></li>
+        <li><button type="button" onclick="exportJSON()">Backup JSON</button></li>
+        <li><button type="button" onclick="document.getElementById('importFile').click()">Restore JSON</button></li>
+        <li><button type="button" onclick="clearAll()">Clear All Links</button></li>
+      </ul>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </aside>
 
-<main class="content" id="top">
-<div class="kpi-grid">
-<div class="kpi-card">
-<div class="kpi-label">Total Links</div>
-<div class="kpi-val" id="kpiLinks">0</div>
-</div>
-<div class="kpi-card">
-<div class="kpi-label">Total Clicks</div>
-<div class="kpi-val" id="kpiClicks">0</div>
-</div>
-<div class="kpi-card">
-<div class="kpi-label">Filtered View</div>
-<div class="kpi-val" id="kpiShown">0</div>
-</div>
-</div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="search-box">
+          <input id="topSearchInput" type="text" placeholder="Search URL, slug, or tag..." oninput="syncSearch(this.value)">
+        </div>
+        <div class="top-actions">
+          <button type="button" class="btn sm" onclick="exportCSV()">CSV</button>
+          <button type="button" class="btn sm" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+        </div>
+      </header>
 
-<div class="card">
-<h2>Shorten a URL</h2>
-<form id="createForm" class="row">
-<input id="destInput" type="url" placeholder="https://example.com/your-link" required maxlength="2048" class="grow">
-<input id="slugInput" type="text" placeholder="custom-slug (optional)" maxlength="40" pattern="[A-Za-z0-9_-]*" class="slug-input">
-<button type="submit" class="primary">Shorten</button>
-</form>
-</div>
+      <main class="content">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Links</div>
+            <div class="kpi-val" id="kpiLinks">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Clicks</div>
+            <div class="kpi-val" id="kpiClicks">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Favourites</div>
+            <div class="kpi-val" id="kpiFavs">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Top Slug</div>
+            <div class="kpi-val" id="kpiTop">—</div>
+          </div>
+        </div>
 
-<div class="card" id="linksCard">
-<h2>Your Links <small id="linkCount">(0)</small></h2>
-<form id="filterForm" class="row" style="margin-bottom:14px;">
-<input id="searchInput" type="text" placeholder="Filter by destination URL or slug" class="grow">
-<button type="submit">Filter</button>
-<button type="button" onclick="resetFilter()">Reset</button>
-</form>
+        <div class="card">
+          <div class="card-head">
+            <h2>Shorten Links</h2>
+            <div class="mode-tabs">
+              <button type="button" class="tab-btn active" id="tabSingle" onclick="switchMode('single')">Single URL</button>
+              <button type="button" class="tab-btn" id="tabBulk" onclick="switchMode('bulk')">Bulk URLs</button>
+            </div>
+          </div>
 
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Short Link</th>
-<th>Destination</th>
-<th>Clicks</th>
-<th>Created</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="linksBody"></tbody>
-</table>
-</div>
-</div>
-</main>
-</div>
-</div>
+          <form id="singleForm" class="row">
+            <input id="destInput" type="url" placeholder="https://example.com/landing-page" required maxlength="2048" class="grow">
+            <input id="slugInput" type="text" placeholder="custom-slug" maxlength="40" pattern="[A-Za-z0-9_-]*" class="small-in">
+            <input id="tagInput" type="text" placeholder="Tag (e.g. FB, YT)" maxlength="24" class="small-in">
+            <button type="submit" class="btn primary">Shorten</button>
+          </form>
 
-<script>
-const STORAGE_KEY = 'cutt_style_github_links_v1';
-const THEME_KEY = 'cutt_style_github_theme_v1';
+          <form id="bulkForm" style="display:none;">
+            <textarea id="bulkInput" placeholder="Har line mein ek URL paste karein (max 50 links):&#10;https://example.com/link-1&#10;https://example.com/link-2"></textarea>
+            <div class="row" style="margin-top:10px;">
+              <input id="bulkTagInput" type="text" placeholder="Tag for all (optional)" maxlength="24" class="small-in">
+              <button type="submit" class="btn primary">Shorten All</button>
+            </div>
+          </form>
+        </div>
 
-function applyTheme() {
-const isDark = localStorage.getItem(THEME_KEY) === '1';
-document.body.classList.toggle('dark', isDark);
-document.getElementById('themeBtn').textContent = isDark ? 'Light Mode' : 'Dark Mode';
-}
+        <div class="card">
+          <div class="card-head">
+            <h2 id="tableTitle">All Links <small id="linkCount">(0)</small></h2>
+            <div class="row">
+              <select id="tagFilter" onchange="render()">
+                <option value="">All Tags</option>
+              </select>
+              <input id="searchInput" type="text" placeholder="Filter list..." oninput="syncSearch(this.value)">
+              <button type="button" class="btn" onclick="resetFilter()">Reset</button>
+            </div>
+          </div>
 
-function toggleTheme() {
-const nextDark = !document.body.classList.contains('dark');
-localStorage.setItem(THEME_KEY, nextDark ? '1' : '0');
-applyTheme();
-}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>★</th>
+                  <th>Short Link</th>
+                  <th>Destination</th>
+                  <th>Tag</th>
+                  <th>Clicks</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="linksBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
 
-function loadLinks() {
-try {
-return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-} catch {
-return [];
-}
-}
+  <!-- QR Modal -->
+  <div class="modal-bg" id="qrModal" onclick="if(event.target===this) closeQR()">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px; font-size:16px;">QR Code</h3>
+      <div id="qrLabel" style="font-size:12px; color:var(--muted); word-break:break-all;"></div>
+      <img id="qrImg" alt="QR Code">
+      <div class="row" style="justify-content:center;">
+        <a id="qrDownload" class="btn primary sm" download="qr-code.png" target="_blank" rel="noopener noreferrer">Open Image</a>
+        <button type="button" class="btn sm" onclick="closeQR()">Close</button>
+      </div>
+    </div>
+  </div>
 
-function saveLinks(items) {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-}
+  <script>
+    const STORAGE_KEY = 'vip_linkpanel_github_v1';
+    const THEME_KEY = 'vip_linkpanel_theme_v1';
+    let currentView = 'all';
 
-function randomCode(len = 7) {
-const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-let out = '';
-for (let i = 0; i < len; i++) {
-out += chars[Math.floor(Math.random() * chars.length)];
-}
-return out;
-}
+    function applyTheme() {
+      const dark = localStorage.getItem(THEME_KEY) === '1';
+      document.body.classList.toggle('dark', dark);
+      document.getElementById('themeBtn').textContent = dark ? 'Light Mode' : 'Dark Mode';
+    }
 
-function formatNow() {
-const d = new Date();
-const pad = n => String(n).padStart(2, '0');
-return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+    function toggleTheme() {
+      localStorage.setItem(THEME_KEY, document.body.classList.contains('dark') ? '0' : '1');
+      applyTheme();
+    }
 
-function escapeHtml(str) {
-return String(str)
-.replace(/&/g, '&amp;')
-.replace(/</g, '&lt;')
-.replace(/>/g, '&gt;')
-.replace(/"/g, '&quot;');
-}
+    function loadLinks() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
 
-function buildShortUrl(code) {
-const base = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
-return `${base}?go=${encodeURIComponent(code)}`;
-}
+    function saveLinks(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
 
-(function handleRedirect() {
-const code = new URLSearchParams(window.location.search).get('go');
-if (!code) return;
-const links = loadLinks();
-const idx = links.findIndex(item => item.code === code);
-if (idx !== -1) {
-links[idx].clicks = (links[idx].clicks || 0) + 1;
-saveLinks(links);
-window.location.replace(links[idx].destination);
-}
-})();
+    function randomCode(len = 7) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
 
-function render() {
-const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-const allLinks = loadLinks();
-const totalClicks = allLinks.reduce((sum, item) => sum + Number(item.clicks || 0), 0);
-const filtered = q
-? allLinks.filter(item =>
-item.destination.toLowerCase().includes(q) ||
-item.code.toLowerCase().includes(q)
-)
-: allLinks;
+    function formatNow() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
 
-document.getElementById('kpiLinks').textContent = allLinks.length;
-document.getElementById('kpiClicks').textContent = totalClicks;
-document.getElementById('kpiShown').textContent = filtered.length;
-document.getElementById('linkCount').textContent = `(${filtered.length})`;
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-const tbody = document.getElementById('linksBody');
-if (!filtered.length) {
-tbody.innerHTML = `<tr><td colspan="5" class="empty">Koi link nahi mila. Upar se naya URL shorten karein.</td></tr>`;
-return;
-}
+    function buildShortUrl(code) {
+      const base = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
+      return `${base}?go=${encodeURIComponent(code)}`;
+    }
 
-tbody.innerHTML = filtered.map(item => {
-const shortUrl = buildShortUrl(item.code);
-const safeShort = escapeHtml(shortUrl);
-const safeDest = escapeHtml(item.destination);
-const safeCode = escapeHtml(item.code);
-return `
-<tr>
-<td>
-<div class="link-wrap">
-<code class="short-pill" title="${safeShort}">${safeShort}</code>
-<button type="button" class="copy" onclick="copyText('${safeShort}', this)">Copy</button>
-</div>
-</td>
-<td title="${safeDest}">
-<div class="dest-text"><a href="${safeDest}" target="_blank" rel="noopener noreferrer">${safeDest}</a></div>
-</td>
-<td>${Number(item.clicks || 0)}</td>
-<td>${escapeHtml(item.created || '')}</td>
-<td>
-<button type="button" class="del" onclick="deleteLink('${safeCode}')">Delete</button>
-</td>
-</tr>
-`;
-}).join('');
-}
+    // Auto redirect when ?go=CODE is opened
+    (function redirectIfNeeded() {
+      const code = new URLSearchParams(window.location.search).get('go');
+      if (!code) return;
+      const links = loadLinks();
+      const idx = links.findIndex(x => x.code === code);
+      if (idx !== -1) {
+        links[idx].clicks = (links[idx].clicks || 0) + 1;
+        saveLinks(links);
+        window.location.replace(links[idx].destination);
+      }
+    })();
 
-function copyText(text, btn) {
-navigator.clipboard.writeText(text).then(() => {
-const prev = btn.textContent;
-btn.textContent = 'Copied';
-setTimeout(() => { btn.textContent = prev; }, 1200);
-});
-}
+    function switchMode(mode) {
+      const single = mode === 'single';
+      document.getElementById('singleForm').style.display = single ? 'flex' : 'none';
+      document.getElementById('bulkForm').style.display = single ? 'none' : 'block';
+      document.getElementById('tabSingle').classList.toggle('active', single);
+      document.getElementById('tabBulk').classList.toggle('active', !single);
+    }
 
-function deleteLink(code) {
-saveLinks(loadLinks().filter(item => item.code !== code));
-render();
-}
+    function setView(view, btn) {
+      currentView = view;
+      document.querySelectorAll('.nav-list button[data-view]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const titles = { all: 'All Links', fav: 'Favourite Links', hidden: 'Hidden URLs' };
+      document.getElementById('tableTitle').childNodes[0].nodeValue = titles[view] + ' ';
+      render();
+    }
 
-function clearAll() {
-if (confirm('Saare links delete karne hain?')) {
-saveLinks([]);
-render();
-}
-}
+    function syncSearch(val) {
+      document.getElementById('searchInput').value = val;
+      document.getElementById('topSearchInput').value = val;
+      render();
+    }
 
-function resetFilter() {
-document.getElementById('searchInput').value = '';
-document.getElementById('topSearchInput').value = '';
-render();
-}
+    function resetFilter() {
+      syncSearch('');
+      document.getElementById('tagFilter').value = '';
+      render();
+    }
 
-document.getElementById('createForm').addEventListener('submit', function(e) {
-e.preventDefault();
-const destInput = document.getElementById('destInput');
-const slugInput = document.getElementById('slugInput');
-const destination = destInput.value.trim();
-let code = slugInput.value.trim();
+    function refreshTagDropdown(allLinks) {
+      const select = document.getElementById('tagFilter');
+      const current = select.value;
+      const tags = [...new Set(allLinks.map(x => (x.tag || '').trim()).filter(Boolean))].sort();
+      select.innerHTML = '<option value="">All Tags</option>' +
+        tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      if (tags.includes(current)) select.value = current;
+    }
 
-if (!destination) return;
-const links = loadLinks();
+    function render() {
+      const all = loadLinks();
+      refreshTagDropdown(all);
 
-if (code) {
-if (links.some(item => item.code.toLowerCase() === code.toLowerCase())) {
-alert('Yeh slug pehle se maujood hai, koi aur try karein.');
-return;
-}
-} else {
-do { code = randomCode(7); } while (links.some(item => item.code === code));
-}
+      const activeLinks = all.filter(x => !x.hidden);
+      const favLinks = all.filter(x => x.fav && !x.hidden);
+      const hiddenLinks = all.filter(x => x.hidden);
 
-links.unshift({
-code,
-destination,
-clicks: 0,
-created: formatNow()
-});
-saveLinks(links);
-destInput.value = '';
-slugInput.value = '';
-render();
-});
+      document.getElementById('cntAll').textContent = activeLinks.length;
+      document.getElementById('cntFav').textContent = favLinks.length;
+      document.getElementById('cntHidden').textContent = hiddenLinks.length;
 
-document.getElementById('filterForm').addEventListener('submit', function(e) {
-e.preventDefault();
-document.getElementById('topSearchInput').value = document.getElementById('searchInput').value;
-render();
-});
+      const totalClicks = all.reduce((s, x) => s + Number(x.clicks || 0), 0);
+      const topItem = [...all].sort((a, b) => (b.clicks || 0) - (a.clicks || 0))[0];
 
-document.getElementById('topSearchForm').addEventListener('submit', function(e) {
-e.preventDefault();
-document.getElementById('searchInput').value = document.getElementById('topSearchInput').value;
-render();
-});
+      document.getElementById('kpiLinks').textContent = activeLinks.length;
+      document.getElementById('kpiClicks').textContent = totalClicks;
+      document.getElementById('kpiFavs').textContent = favLinks.length;
+      document.getElementById('kpiTop').textContent = topItem && topItem.clicks > 0 ? `${topItem.code} (${topItem.clicks})` : '—';
 
-applyTheme();
-render();
-</script>
+      let pool = activeLinks;
+      if (currentView === 'fav') pool = favLinks;
+      if (currentView === 'hidden') pool = hiddenLinks;
+
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const tagSel = document.getElementById('tagFilter').value;
+
+      const list = pool.filter(item => {
+        const matchQ = !q ||
+          item.destination.toLowerCase().includes(q) ||
+          item.code.toLowerCase().includes(q) ||
+          (item.tag || '').toLowerCase().includes(q);
+        const matchTag = !tagSel || (item.tag || '') === tagSel;
+        return matchQ && matchTag;
+      });
+
+      document.getElementById('linkCount').textContent = `(${list.length})`;
+      const tbody = document.getElementById('linksBody');
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">Is section mein koi link nahi hai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        const shortUrl = buildShortUrl(item.code);
+        const sShort = esc(shortUrl);
+        const sDest = esc(item.destination);
+        const sCode = esc(item.code);
+        const sTag = item.tag ? `<span class="tag-chip">${esc(item.tag)}</span>` : '—';
+        return `
+          <tr>
+            <td>
+              <button type="button" class="btn sm star ${item.fav ? 'active' : ''}" onclick="toggleFav('${sCode}')" title="Favourite">${item.fav ? '★' : '☆'}</button>
+            </td>
+            <td>
+              <div class="link-wrap">
+                <code class="short-pill" title="${sShort}">${sShort}</code>
+                <button type="button" class="btn sm" onclick="copyText('${sShort}', this)">Copy</button>
+              </div>
+            </td>
+            <td title="${sDest}">
+              <div class="dest-text"><a href="${sDest}" target="_blank" rel="noopener noreferrer">${sDest}</a></div>
+            </td>
+            <td>${sTag}</td>
+            <td><b>${Number(item.clicks || 0)}</b></td>
+            <td>${esc(item.created || '')}</td>
+            <td>
+              <div class="act-group">
+                <button type="button" class="btn sm" onclick="openQR('${sShort}')">QR</button>
+                <button type="button" class="btn sm" onclick="toggleHide('${sCode}')">${item.hidden ? 'Unhide' : 'Hide'}</button>
+                <button type="button" class="btn sm del" onclick="deleteLink('${sCode}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = old; }, 1100);
+      });
+    }
+
+    function toggleFav(code) {
+      const links = loadLinks().map(x => x.code === code ? { ...x, fav: !x.fav } : x);
+      saveLinks(links);
+      render();
+    }
+
+    function toggleHide(code) {
+      const links = loadLinks().map(x => x.code === code ? { ...x, hidden: !x.hidden } : x);
+      saveLinks(links);
+      render();
+    }
+
+    function deleteLink(code) {
+      saveLinks(loadLinks().filter(x => x.code !== code));
+      render();
+    }
+
+    function clearAll() {
+      if (confirm('Saare links hamesha ke liye delete karne hain?')) {
+        saveLinks([]);
+        render();
+      }
+    }
+
+    function openQR(url) {
+      const api = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(url);
+      document.getElementById('qrLabel').textContent = url;
+      document.getElementById('qrImg').src = api;
+      document.getElementById('qrDownload').href = api;
+      document.getElementById('qrModal').classList.add('open');
+    }
+
+    function closeQR() {
+      document.getElementById('qrModal').classList.remove('open');
+    }
+
+    function exportCSV() {
+      const links = loadLinks();
+      if (!links.length) return alert('Export ke liye koi link nahi hai.');
+      const rows = [['Short URL', 'Slug', 'Destination', 'Tag', 'Clicks', 'Favourite', 'Hidden', 'Created']];
+      links.forEach(x => {
+        rows.push([
+          buildShortUrl(x.code),
+          x.code,
+          x.destination,
+          x.tag || '',
+          x.clicks || 0,
+          x.fav ? 'Yes' : 'No',
+          x.hidden ? 'Yes' : 'No',
+          x.created || ''
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadBlob(csv, 'links-export.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function exportJSON() {
+      const links = loadLinks();
+      downloadBlob(JSON.stringify(links, null, 2), 'vip-links-backup.json', 'application/json');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          saveLinks(parsed);
+          render();
+          alert('Backup restore ho gaya!');
+        } catch {
+          alert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById('singleForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const dest = document.getElementById('destInput').value.trim();
+      let code = document.getElementById('slugInput').value.trim();
+      const tag = document.getElementById('tagInput').value.trim();
+      if (!dest) return;
+
+      const links = loadLinks();
+      if (code) {
+        if (links.some(x => x.code.toLowerCase() === code.toLowerCase())) {
+          alert('Yeh slug pehle se use ho raha hai.');
+          return;
+        }
+      } else {
+        do { code = randomCode(7); } while (links.some(x => x.code === code));
+      }
+
+      links.unshift({ code, destination: dest, tag, clicks: 0, fav: false, hidden: false, created: formatNow() });
+      saveLinks(links);
+      document.getElementById('destInput').value = '';
+      document.getElementById('slugInput').value = '';
+      document.getElementById('tagInput').value = '';
+      render();
+    });
+
+    document.getElementById('bulkForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const raw = document.getElementById('bulkInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 50);
+      const tag = document.getElementById('bulkTagInput').value.trim();
+      if (!raw.length) return;
+
+      const links = loadLinks();
+      let added = 0;
+      raw.forEach(line => {
+        try {
+          const u = new URL(line);
+          if (!['http:', 'https:'].includes(u.protocol)) return;
+          let code;
+          do { code = randomCode(7); } while (links.some(x => x.code === code));
+          links.unshift({ code, destination: u.href, tag, clicks: 0, fav: false, hidden: false, created: formatNow() });
+          added++;
+        } catch {}
+      });
+
+      saveLinks(links);
+      document.getElementById('bulkInput').value = '';
+      document.getElementById('bulkTagInput').value = '';
+      switchMode('single');
+      render();
+      alert(`${added} links short ho gaye!`);
+    });
+
+    applyTheme();
+    render();
+  </script>
 </body>
 </html>
