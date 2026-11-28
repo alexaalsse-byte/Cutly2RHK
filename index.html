@@ -4,33 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VIP LinkPanel · URL Shortener & Analytics</title>
-  <script>
-    (function() {
-      var code = new URLSearchParams(window.location.search).get('go');
-      if (!code) return;
-      try {
-        var raw = window.localStorage.getItem('vip_linkpanel_github_v1');
-        if (!raw) return;
-        var arr = JSON.parse(raw);
-        if (!Array.isArray(arr)) return;
-        for (var i = 0; i < arr.length; i++) {
-          if (arr[i] && arr[i].code === code && arr[i].destination) {
-            var dest = arr[i].destination;
-            setTimeout(function() {
-              try {
-                arr[i].clicks = (Number(arr[i].clicks) || 0) + 1;
-                window.localStorage.setItem('vip_linkpanel_github_v1', JSON.stringify(arr));
-              } catch (e) {}
-            }, 0);
-            setTimeout(function() {
-              window.location.replace(dest);
-            }, 300);
-            break;
-          }
-        }
-      } catch (e) {}
-    })();
-  </script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -79,6 +52,7 @@
 
     .layout { display: flex; min-height: 100vh; }
 
+    /* Sidebar */
     aside.sidebar {
       width: 260px;
       flex-shrink: 0;
@@ -184,6 +158,7 @@
       color: var(--muted);
     }
 
+    /* Main */
     .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
     header.topbar {
@@ -224,15 +199,7 @@
       margin: 0 auto;
     }
 
-    .status-msg {
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      min-height: 18px;
-    }
-    .status-ok { color: var(--green); }
-    .status-err { color: var(--danger-text); }
-
+    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -257,6 +224,7 @@
       white-space: nowrap;
     }
 
+    /* Cards & Tabs */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -326,6 +294,7 @@
     .btn.star.active { color: var(--gold); border-color: var(--gold); }
     .btn.del { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
 
+    /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td {
@@ -369,6 +338,7 @@
     .act-group { display: flex; gap: 5px; flex-wrap: nowrap; }
     .empty { text-align: center; color: var(--muted); padding: 26px; }
 
+    /* QR Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -421,7 +391,7 @@
           <div class="avatar">V</div>
           <div>
             <div class="acc-name">VIP Workspace</div>
-            <div class="acc-status" id="storageStatus">● Local Storage Ready</div>
+            <div class="acc-status">● Active &amp; Ready</div>
           </div>
         </div>
         <div class="acc-plan">Plan: <b>Unlimited Links (Local)</b></div>
@@ -484,22 +454,20 @@
             </div>
           </div>
 
-          <form id="singleForm" class="row" onsubmit="handleSingleSubmit(event)">
+          <form id="singleForm" class="row">
             <input id="destInput" type="url" placeholder="https://example.com/landing-page" required maxlength="2048" class="grow">
             <input id="slugInput" type="text" placeholder="custom-slug" maxlength="40" pattern="[A-Za-z0-9_-]*" class="small-in">
             <input id="tagInput" type="text" placeholder="Tag (e.g. FB, YT)" maxlength="24" class="small-in">
             <button type="submit" class="btn primary">Shorten</button>
           </form>
 
-          <form id="bulkForm" style="display:none;" onsubmit="handleBulkSubmit(event)">
+          <form id="bulkForm" style="display:none;">
             <textarea id="bulkInput" placeholder="Har line mein ek URL paste karein (max 50 links):&#10;https://example.com/link-1&#10;https://example.com/link-2"></textarea>
             <div class="row" style="margin-top:10px;">
               <input id="bulkTagInput" type="text" placeholder="Tag for all (optional)" maxlength="24" class="small-in">
               <button type="submit" class="btn primary">Shorten All</button>
             </div>
           </form>
-
-          <div id="statusMsg" class="status-msg"></div>
         </div>
 
         <div class="card">
@@ -535,6 +503,7 @@
     </div>
   </div>
 
+  <!-- QR Modal -->
   <div class="modal-bg" id="qrModal" onclick="if(event.target===this) closeQR()">
     <div class="modal-box">
       <h3 style="margin:0 0 6px; font-size:16px;">QR Code</h3>
@@ -551,57 +520,25 @@
     const STORAGE_KEY = 'vip_linkpanel_github_v1';
     const THEME_KEY = 'vip_linkpanel_theme_v1';
     let currentView = 'all';
-    let memoryFallback = [];
-
-    function setStatus(msg, isError) {
-      const el = document.getElementById('statusMsg');
-      if (!el) return;
-      el.textContent = msg || '';
-      el.className = 'status-msg ' + (isError ? 'status-err' : 'status-ok');
-    }
 
     function applyTheme() {
-      let dark = false;
-      try { dark = window.localStorage.getItem(THEME_KEY) === '1'; } catch (e) {}
+      const dark = localStorage.getItem(THEME_KEY) === '1';
       document.body.classList.toggle('dark', dark);
       document.getElementById('themeBtn').textContent = dark ? 'Light Mode' : 'Dark Mode';
     }
 
     function toggleTheme() {
-      const next = document.body.classList.contains('dark') ? '0' : '1';
-      try { window.localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      localStorage.setItem(THEME_KEY, document.body.classList.contains('dark') ? '0' : '1');
       applyTheme();
     }
 
     function loadLinks() {
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return memoryFallback.slice();
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : memoryFallback.slice();
-      } catch (e) {
-        return memoryFallback.slice();
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
     }
 
     function saveLinks(items) {
-      memoryFallback = items.slice();
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        const st = document.getElementById('storageStatus');
-        if (st) {
-          st.textContent = '● Local Storage Ready';
-          st.style.color = 'var(--green)';
-        }
-        return true;
-      } catch (e) {
-        const st = document.getElementById('storageStatus');
-        if (st) {
-          st.textContent = '● Memory Only (Storage Blocked)';
-          st.style.color = 'var(--gold)';
-        }
-        return false;
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
 
     function randomCode(len = 7) {
@@ -625,6 +562,19 @@
       const base = window.location.origin + window.location.pathname.replace(/index\.html$/, '');
       return `${base}?go=${encodeURIComponent(code)}`;
     }
+
+    // Auto redirect when ?go=CODE is opened
+    (function redirectIfNeeded() {
+      const code = new URLSearchParams(window.location.search).get('go');
+      if (!code) return;
+      const links = loadLinks();
+      const idx = links.findIndex(x => x.code === code);
+      if (idx !== -1) {
+        links[idx].clicks = (links[idx].clicks || 0) + 1;
+        saveLinks(links);
+        window.location.replace(links[idx].destination);
+      }
+    })();
 
     function switchMode(mode) {
       const single = mode === 'single';
@@ -744,22 +694,22 @@
     }
 
     function copyText(text, btn) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          const old = btn.textContent;
-          btn.textContent = 'Copied';
-          setTimeout(() => { btn.textContent = old; }, 1100);
-        }).catch(() => {});
-      }
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = old; }, 1100);
+      });
     }
 
     function toggleFav(code) {
-      saveLinks(loadLinks().map(x => x.code === code ? { ...x, fav: !x.fav } : x));
+      const links = loadLinks().map(x => x.code === code ? { ...x, fav: !x.fav } : x);
+      saveLinks(links);
       render();
     }
 
     function toggleHide(code) {
-      saveLinks(loadLinks().map(x => x.code === code ? { ...x, hidden: !x.hidden } : x));
+      const links = loadLinks().map(x => x.code === code ? { ...x, hidden: !x.hidden } : x);
+      saveLinks(links);
       render();
     }
 
@@ -789,7 +739,7 @@
 
     function exportCSV() {
       const links = loadLinks();
-      if (!links.length) return setStatus('Export ke liye koi link nahi hai.', true);
+      if (!links.length) return alert('Export ke liye koi link nahi hai.');
       const rows = [['Short URL', 'Slug', 'Destination', 'Tag', 'Clicks', 'Favourite', 'Hidden', 'Created']];
       links.forEach(x => {
         rows.push([
@@ -808,7 +758,8 @@
     }
 
     function exportJSON() {
-      downloadBlob(JSON.stringify(loadLinks(), null, 2), 'vip-links-backup.json', 'application/json');
+      const links = loadLinks();
+      downloadBlob(JSON.stringify(links, null, 2), 'vip-links-backup.json', 'application/json');
     }
 
     function importJSON(e) {
@@ -821,9 +772,9 @@
           if (!Array.isArray(parsed)) throw new Error();
           saveLinks(parsed);
           render();
-          setStatus('Backup restore ho gaya!', false);
+          alert('Backup restore ho gaya!');
         } catch {
-          setStatus('Invalid JSON backup file.', true);
+          alert('Invalid JSON backup file.');
         }
       };
       reader.readAsText(file);
@@ -839,66 +790,42 @@
       URL.revokeObjectURL(a.href);
     }
 
-    function handleSingleSubmit(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      const destInput = document.getElementById('destInput');
-      const slugInput = document.getElementById('slugInput');
-      const tagInput = document.getElementById('tagInput');
-      let dest = (destInput.value || '').trim();
-      let code = (slugInput.value || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
-      const tag = (tagInput.value || '').trim();
-
-      if (!dest) {
-        setStatus('Pehle URL enter karein.', true);
-        return false;
-      }
-      if (!/^https?:\/\//i.test(dest)) {
-        dest = 'https://' + dest;
-      }
+    document.getElementById('singleForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const dest = document.getElementById('destInput').value.trim();
+      let code = document.getElementById('slugInput').value.trim();
+      const tag = document.getElementById('tagInput').value.trim();
+      if (!dest) return;
 
       const links = loadLinks();
       if (code) {
         if (links.some(x => x.code.toLowerCase() === code.toLowerCase())) {
-          setStatus('Yeh slug pehle se use ho raha hai, koi aur likhein.', true);
-          return false;
+          alert('Yeh slug pehle se use ho raha hai.');
+          return;
         }
       } else {
         do { code = randomCode(7); } while (links.some(x => x.code === code));
       }
 
       links.unshift({ code, destination: dest, tag, clicks: 0, fav: false, hidden: false, created: formatNow() });
-      const saved = saveLinks(links);
-      destInput.value = '';
-      slugInput.value = '';
-      tagInput.value = '';
+      saveLinks(links);
+      document.getElementById('destInput').value = '';
+      document.getElementById('slugInput').value = '';
+      document.getElementById('tagInput').value = '';
       render();
-      setStatus(
-        saved ? `Link create ho gaya: ${buildShortUrl(code)}` : 'Link list mein aa gaya, magar browser storage block hai.',
-        !saved
-      );
-      return false;
-    }
+    });
 
-    function handleBulkSubmit(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      const raw = (document.getElementById('bulkInput').value || '')
-        .split(/\r?\n/)
-        .map(s => s.trim())
-        .filter(Boolean)
-        .slice(0, 50);
-      const tag = (document.getElementById('bulkTagInput').value || '').trim();
-      if (!raw.length) {
-        setStatus('Kam az kam ek URL line enter karein.', true);
-        return false;
-      }
+    document.getElementById('bulkForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const raw = document.getElementById('bulkInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 50);
+      const tag = document.getElementById('bulkTagInput').value.trim();
+      if (!raw.length) return;
 
       const links = loadLinks();
       let added = 0;
       raw.forEach(line => {
-        let candidate = line;
-        if (!/^https?:\/\//i.test(candidate)) candidate = 'https://' + candidate;
         try {
-          const u = new URL(candidate);
+          const u = new URL(line);
           if (!['http:', 'https:'].includes(u.protocol)) return;
           let code;
           do { code = randomCode(7); } while (links.some(x => x.code === code));
@@ -912,9 +839,8 @@
       document.getElementById('bulkTagInput').value = '';
       switchMode('single');
       render();
-      setStatus(`${added} links short ho gaye!`, added === 0);
-      return false;
-    }
+      alert(`${added} links short ho gaye!`);
+    });
 
     applyTheme();
     render();
